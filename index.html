@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clean Notion Video Player</title>
+    <style>
+        body { margin: 0; padding: 0; background-color: #000; overflow: hidden; }
+        
+        /* Container bao quanh */
+        .video-container {
+            position: relative;
+            width: 100vw; /* Chiếm toàn bộ chiều rộng khung Embed Notion */
+            height: 100vh; /* Chiếm toàn bộ chiều cao khung Embed Notion */
+        }
+
+        /* Iframe video */
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* --- PHẦN KHIÊN CHẮN (CÁCH 2) --- */
+        
+        /* 1. Chặn click Tiêu đề & Avatar (Góc trên) */
+        .blocker-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 65px; /* Chiều cao an toàn che hết tiêu đề */
+            background: transparent; /* Trong suốt */
+            z-index: 10; /* Đè lên video */
+            cursor: default; /* Không hiện hình bàn tay khi rê vào */
+        }
+
+        /* 2. Chặn Logo YouTube & nút "Watch on YouTube" (Góc dưới phải) */
+        /* Đây là điểm yếu của YouTube Embed, lớp này sẽ bịt lại */
+        .blocker-bottom-right {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 160px; /* Độ rộng đủ che logo */
+            height: 50px;
+            background: transparent;
+            z-index: 10;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="video-container">
+        <div class="blocker-top" title="Protected Content"></div>
+        <div class="blocker-bottom-right"></div>
+        
+        <iframe id="myVideo" src="" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+    </div>
+
+    <script>
+        // Lấy ID từ đường link
+        const urlParams = new URLSearchParams(window.location.search);
+        const videoId = urlParams.get('id');
+
+        if (videoId) {
+            // --- PHẦN THAM SỐ URL (CÁCH 1) ĐƯỢC TÍCH HỢP Ở ĐÂY ---
+            // modestbranding=1: Ẩn logo to
+            // rel=0: Chỉ gợi ý video cùng kênh
+            // controls=1: Hiện nút play/pause/tua
+            // playsinline=1: Chơi video ngay trên trang (quan trọng cho mobile)
+            // iv_load_policy=3: Tắt chú thích video (Annotations)
+            
+            const baseUrl = "https://www.youtube.com/embed/";
+            const params = "?modestbranding=1&rel=0&controls=1&showinfo=0&playsinline=1&iv_load_policy=3";
+            
+            // Ghép chuỗi hoàn chỉnh
+            document.getElementById('myVideo').src = baseUrl + videoId + params;
+        } else {
+            // Thông báo nếu quên nhập ID
+            document.body.innerHTML = '<div style="color:white; display:flex; justify-content:center; align-items:center; height:100vh; font-family: sans-serif;">Chưa có ID Video</div>';
+        }
+    </script>
+
+</body>
+</html>
